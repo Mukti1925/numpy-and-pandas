@@ -1,0 +1,290 @@
+// first import pandas and numpy library
+
+timestamp - part of pandas ?
+- t = pd.Timestamp('6-3-2026 8:20')
+- here first part is date and other part is time we gave to timestamp object
+- from this timestamp object we can individually access individual info
+- t.year = gives year
+- t.month = gives month
+- t.hour = gives hour
+
+
+Datetimeindex - collection of timestamp objects ?
+
+- dti = pd.Datetimeindex(pd.Timestamp('6-3-2026 8:20'), pd.Timestamp('6-3-2026 8:20'), pd.Timestamp('6-3-2026 8:20'))
+- here dti is the object of date_time_index object
+
+how to call timestamp using this ?
+- dti[0] = gives '6-3-2026 8:20' 
+- dti[2] = 6-3-2026 8:20'
+
+date_range() function in a given range we can genereate datetime index object ?
+- dr = pd.daterange(start = '2026-3-10', end = '2026-3-30', freq = 'D') - to get datetimeindex object per day
+- pd.daterange(start = '2026-3-10', end = '2029-3-30', freq = 'H') - to get datetimeindex object per hour
+- pd.daterange(start = '2026-3-10', end = '2029-3-30', freq = 'M') - to get datetimeindex object per month
+
+s = ['2026-3-13','2026-3-12','2026-3-11','2026-3-11']
+pd.Series(s)
+to_datetime() - this function converts object data type in time(timestamp) ?
+- s - is a series that has dates as string data type 
+- we can pass it through pd.to_datetime(s) 
+-string is converted to timestamp data type
+
+
+                                                                      TIME DELTA OBJECT
+- represent a duration,the difference between two dates or time
+
+# creting using timestamp object
+t1 = pd.Timestamp('6th jan 2026')
+t2 = pd.Timestamp('16th jan 2026')
+
+t2 - t1 -- gives us time delta of 2 days
+
+another way of creating Timedelta is ?
+- pd.Timedelta(days = 2,hours = 4,minute = 48)
+-here we are creating time delta of above specificatiion
+
+ARITHMETIC -using Timedelta object ?
+- using this we can move to future or past
+- lets say we created a timestamp starts from 6th jan 2026 in 8:31 time
+- if we add pd.Timestamp('2026-3-1  8:31') + pd.Timedelta(days = 3, hours = 3,minute = 12)
+- then a // new timestamp*** object is created Timestamp('2026-3-4  11:43') 
+
+-above is also applicable on Datetimeindex ?
+- lets say we create a object using date_range() function and add Time delta to it 
+- then we will have Datetimeindex object starting from more then said date 
+
+- for example :
+pd.date_range(start = '2026-3-1',end = '2026-3-20',freq = 'D') + pd.Timedelta(days = 3, hours = 3,minute = 12)
+- new Datetimeindex created using this function will have start from 2026-3-4 and end in 2026-3-23 =(moving to future)
+
+pd.date_range(start = '2026-3-1',end = '2026-3-20',freq = 'D') - pd.Timedelta(days = 3, hours = 3,minute = 12)
+- new Datetimeindex created using this function will have start from 2026-2-27 and end in 2026-3-17 =(moving to past)
+
+
+# real example
+- use dataset deliveries,import
+
+-  we want to find avg delivery time ?
+- convert order_date into datetime64 datatype
+- then find it with regular code ?
+
+                                                                    TIME SERIES
+
+- a time series is a data set that tracks a sample over time . in particular , a time series allows one to see what factors influence certain variables from period to period. time series analysis can be useful to see how a given asset ,security or economic variable changes over time.
+
+example-
+- financial data(company stocks)
+- natural data(rainfall measurment)
+- event data(covid)
+- medical data(heart rate monitoring)
+
+types of operation on timeseries ?
+- time series analysis - find patterns and  trend
+- time series forecasting - rainfall,temperatre,covid cases, tweets in a givern period of time, forcasting profit/loss based on present data
+
+
+                                                                TIME SERIES ANALYSIS
+- IMPORT comments,subscribers,views,google,watch_time csv file in pandas
+- merge all the 4 dataset based on date
+- code: subscriber.merge(comments,on = 'date').merge(views,on = 'date').merge(watch_time,on = 'date')
+
+merge code in details ?
+pandas.merge(left, right, how='inner', on=None, left_on=None, right_on=None,
+             left_index=False, right_index=False, sort=False,
+             suffixes=('_x', '_y'), copy=True, indicator=False, validate=None)
+
+
+Parameter	                     Description
+left	                  The first DataFrame to merge.
+right	                  The second DataFrame to merge.
+how	                      Type of join to perform. Options: 'inner', 'left', 'right', 'outer', 'cross'. Default = 'inner'.
+on	                     Column name(s) present in both DataFrames to join on.
+left_on                	 Column(s) from the left DataFrame used as join keys.
+right_on	             Column(s) from the right DataFrame used as join keys.
+left_index	             If True, use the index of the left DataFrame as the join key.
+right_index	             If True, use the index of the right DataFrame as the join key.
+sort	                 If True, sort the join keys in the result. Default False.
+suffixes	             Tuple specifying suffixes for overlapping column names. Default ('_x','_y').
+copy	                 If True, copy data into the result DataFrame.
+indicator	             If True, adds a column _merge showing the source of each row (left_only, right_only, both).
+validate	            Checks whether merge type is valid ('one_to_one', 'one_to_many', 'many_to_one', 'many_to_many'). Helps catch merge errors.
+
+
+                                                            Join Types (how)
+Value	Meaning
+inner	Only rows with matching keys in both DataFrames.
+left	All rows from left + matching rows from right.
+right	All rows from right + matching rows from left.
+outer	All rows from both DataFrames (union).
+cross	Cartesian product (every row of left with every row of right).
+
+
+
+                                                              ANALYSIS BEGINS FROM HERE
+
+yt =  subscriber.merge(comments,on = 'date').merge(views,on = 'date').merge(watch_time,on = 'date')
+- CONVERT all date time column (object datatype) into datetime64
+- make datetime column into index
+
+                                               CURRENTLY WE ARE WORKING ON GOOGLE DATA SET
+- google.to_date('date')
+- we want to fetch in a particular from google stocks 
+code : google.loc['date']
+
+we will create month-name and day-name ?
+code : google["month"] = google["Date"].dt.month_name()
+
+to get month name ?
+google.index.month_name() - gives array of all index date corresponding day and store then store it in a new column called month
+google["month"] = google["Date"].dt.month_name()
+
+to get day name ?
+google.index.day_name() - gives array of all index date corresponding day and store then store it in a new column called month
+google['day'] = google.index.day_name()
+- from here we can get in which month or day this google stocks performs the best
+
+from dataset we want to find the condition of the stock in that particular date in every year?
+code:
+pd.date_range(start = '2005-1-6',end = '2022-1-6',freq = pd.Timedelta(days = 365)) // this will not work due to presence of leap year
+
+- so we use Dateoffset object
+pd.date_range(start = '2005-1-6',end = '2022-1-6',freq = pd.Dateoffset(years = 1)) // this will work
+
+google[google.index.isin(pd.date_range(start = '2005-1-6',end = '2022-1-6',freq = pd.Dateoffset(years = 1)))]// returns a dataframe based obn above case
+
+# ploting graphs on time series
+
+# for one column
+google[close].plot()
+
+
+
+
+
+
+
+
+
+
+
+
+                                                     CURRENTLY WE ARE WORKING ON YT SET
+
+- yt.to_date('date')
+- we want to fetch in a particular day no of subscriber i have gained
+ code: yt.loc['date']
+- when we want to fetch all subscriber data in that month
+code: yt.loc['year-month']
+- when we want to fetch all subscriber data in that year
+code: yt.loc['year']
+
+
+we will create month-name and day-name ?
+yt.index - gives array of all index data
+
+to get month name ?
+yt.index.month_name() - gives array of all index date corresponding day and store then store it in a new column called month
+yt['month'] = yt.index.month_name()
+
+to get day name ?
+yt.index.day_name() - gives array of all index date corresponding day and store then store it in a new column called month
+yt['day'] = yt.index.day_name()
+- from here we can get in which month or day this channels performs the best
+
+
+SLICING ?
+we can get rows we want from a particular range
+yt.loc['2022-12-15':'2023-1-1']
+
+we can alternate days?
+yt.loc['2022-12-15':'2023-1-1':2]
+
+# ploting graphs on time series
+yt['subscribers'].plot()
+
+# plotting multiples colunmns at the same time
+
+we will be using subplot function inside plot and give the column we wish to plot in titile attribute of subplot//plot
+
+                                                     DATA ANALYSIS BASED ON THE GIVEN DATA
+
+# plot the graph for a particular year,month for yt data.
+yt.loc['2022']['subscribers'].plot()
+
+# we can do similar for google
+google.loc['2023']['closure'].plot()
+
+# to see quarterly trend
+google.asfreq('Q')
+
+# frequency 
+yt.index- gives all date information here frequency is none
+
+we can change the frrequency by
+google.asfreq('D') - it will show some empty rows as some days are non working days and stock market is closed
+google.asfreq('B')- more appropiate
+
+google.asfreq('D') ? - here we get some empty rows wecan fill it by using method attribute
+code:
+     google.asfreq('D', method = 'ffill') 
+
+
+# kaunse month mein jyada subscribers?
+yt.groupby['month_name']['subscribers'].sum().plot(kind = 'bar')
+
+                                                                 
+                                                                  RESAMPLING - done on time series data
+- resampling invove changing the ffrequency of your timeseries observations.
+
+2 types of sampling are:
+ 1. upsampling: where you increase the frequency of samples , from hrs to minutes
+ 2. downsampling: where you are decreasing the frequency of sample, from min  to hrs
+
+- this is done to reduce the noce of the sample
+## down sample example ?
+yt['subscriber'].resample('W').mean() //RULEIS W,Q,D etc
+- here we are getting mean of 7 days ,7 day individual data is reduct=ed to 1 and its the mean
+
+## upsample ?
+google['close'].resample('H').interpolate(method = 'linear').plot() - data will look more noisy
+
+                                                         ROLLING AVG WINDOW- IT SMOOTHENS YOUR TIME SERIES(EVERY ONE GET EQUAL WAITAGE)
+
+- time series data in original format can be quite volatie, especially on smaller aggregation levels. the concept of rolling or moving averages is a useful technique for smoothing time series data.
+
+code:
+yt['subscriber'].rolling(3).mean() // gives us rolling mean
+yt['subscriber'].ewm(3).mean()  // exponential rolling average here waitage is given more to recent data then it is given to previous data
+
+                                                               SHIFT
+- shifting data in the column by one 
+- user['login'] = user['login'].shift(1)
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
